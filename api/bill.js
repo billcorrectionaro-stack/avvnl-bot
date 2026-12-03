@@ -7,6 +7,8 @@ export default async function handler(req, res) {
   }
 
   const { action, kno, otp, session } = req.body || {};
+  const clientIp = (req.headers["x-forwarded-for"] || "").split(",")[0].trim();
+  const ipHeaders = clientIp ? { "X-Forwarded-For": clientIp, "X-Real-IP": clientIp } : {};
 
   try {
     // STEP 1: SEND OTP
@@ -20,6 +22,7 @@ export default async function handler(req, res) {
           "User-Agent": UA,
           "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
           "Accept-Language": "en-US,en;q=0.9",
+          ...ipHeaders,
         },
       });
       let cookieMap = parseSetCookies(initRes.headers);
@@ -47,6 +50,7 @@ export default async function handler(req, res) {
           "Referer": `${BASE_URL}/custumerLoginPage`,
           "Origin": "https://avvnl.bijlimitra.com",
           "Cookie": serializeCookies(cookieMap),
+          ...ipHeaders,
         },
         body: `kno=${encodeURIComponent(kno.trim())}`,
       });
@@ -55,10 +59,22 @@ export default async function handler(req, res) {
       const otpText = (await otpRes.text()).trim();
 
       if (otpText.includes("|")) {
-        const maskedMobile = otpText.split("|")[1] || "Registered Mobile";
+        const parts = otpText.split("|");
+        const first = (parts[0] || "").toLowerCase();
+        const second = (parts[1] || "").trim();
+
+        if (
+          first.includes("error") ||
+          first.includes("fail") ||
+          second.toLowerCase().includes("wait") ||
+          second.length > 20
+        ) {
+          return res.status(400).json({ ok: false, error: second || otpText });
+        }
+
         return res.status(200).json({
           ok: true,
-          maskedMobile,
+          maskedMobile: second || "Registered Mobile",
           session: { csrfToken, cookies: cookieMap },
         });
       } else {
@@ -85,6 +101,7 @@ export default async function handler(req, res) {
           "Referer": `${BASE_URL}/custumerLoginPage`,
           "Origin": "https://avvnl.bijlimitra.com",
           "Cookie": serializeCookies(cookieMap),
+          ...ipHeaders,
         },
         body: `otp=${encodeURIComponent(otp.trim())}&kno=${encodeURIComponent(kno.trim())}`,
       });
@@ -97,13 +114,24 @@ export default async function handler(req, res) {
       }
 
       const tokenRes = await fetch(`${BASE_URL}/guestToken`, {
-        headers: { "User-Agent": UA, "X-Requested-With": "XMLHttpRequest", "Referer": `${BASE_URL}/custumerLoginPage`, "Cookie": serializeCookies(cookieMap) },
+        headers: {
+          "User-Agent": UA,
+          "X-Requested-With": "XMLHttpRequest",
+          "Referer": `${BASE_URL}/custumerLoginPage`,
+          "Cookie": serializeCookies(cookieMap),
+          ...ipHeaders,
+        },
       });
       cookieMap = { ...cookieMap, ...parseSetCookies(tokenRes.headers) };
       const jwt = (await tokenRes.text()).trim().split("|")[1];
 
       const encRes = await fetch(`${BASE_URL}/encodeKno?kno=${encodeURIComponent(kno.trim())}`, {
-        headers: { "User-Agent": UA, "Referer": `${BASE_URL}/custumerLoginPage`, "Cookie": serializeCookies(cookieMap) },
+        headers: {
+          "User-Agent": UA,
+          "Referer": `${BASE_URL}/custumerLoginPage`,
+          "Cookie": serializeCookies(cookieMap),
+          ...ipHeaders,
+        },
       });
       cookieMap = { ...cookieMap, ...parseSetCookies(encRes.headers) };
       const encodedKno = (await encRes.text()).trim();
@@ -115,6 +143,7 @@ export default async function handler(req, res) {
           "X-Requested-With": "XMLHttpRequest",
           "Referer": `${BASE_URL}/custumerLoginPage`,
           "Cookie": serializeCookies(cookieMap),
+          ...ipHeaders,
         },
       });
       cookieMap = { ...cookieMap, ...parseSetCookies(accRes.headers) };
@@ -127,7 +156,12 @@ export default async function handler(req, res) {
       const bill = accData[0];
 
       const pubKeyRes = await fetch(`${BASE_URL}/clientPublicKey`, {
-        headers: { "User-Agent": UA, "Referer": `${BASE_URL}/custumerLoginPage`, "Cookie": serializeCookies(cookieMap) },
+        headers: {
+          "User-Agent": UA,
+          "Referer": `${BASE_URL}/custumerLoginPage`,
+          "Cookie": serializeCookies(cookieMap),
+          ...ipHeaders,
+        },
       });
       const pubKeyBase64 = (await pubKeyRes.text()).trim();
 
@@ -148,7 +182,12 @@ export default async function handler(req, res) {
         `&kno=${encodeURIComponent(encKnoParam)}`;
 
       const pdfRes = await fetch(pdfUrl, {
-        headers: { "User-Agent": UA, "Referer": `${BASE_URL}/custumerLoginPage`, "Cookie": serializeCookies(cookieMap) },
+        headers: {
+          "User-Agent": UA,
+          "Referer": `${BASE_URL}/custumerLoginPage`,
+          "Cookie": serializeCookies(cookieMap),
+          ...ipHeaders,
+        },
       });
 
       let pdfBase64 = null;
