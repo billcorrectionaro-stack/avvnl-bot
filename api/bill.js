@@ -2,6 +2,14 @@ const BASE_URL = "https://avvnl.bijlimitra.com/avvnlmitra";
 const UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:161.0) Gecko/20100101 Firefox/161.0";
 
 export default async function handler(req, res) {
+  res.setHeader("Access-Control-Allow-Origin", "*");
+  res.setHeader("Access-Control-Allow-Methods", "POST, OPTIONS");
+  res.setHeader("Access-Control-Allow-Headers", "Content-Type");
+
+  if (req.method === "OPTIONS") {
+    return res.status(200).end();
+  }
+
   if (req.method !== "POST") {
     return res.status(405).json({ ok: false, error: "Method not allowed" });
   }
@@ -60,25 +68,34 @@ export default async function handler(req, res) {
 
       if (otpText.includes("|")) {
         const parts = otpText.split("|");
-        const first = (parts[0] || "").toLowerCase();
+        const first = (parts[0] || "").trim().toLowerCase();
         const second = (parts[1] || "").trim();
 
         if (
           first.includes("error") ||
           first.includes("fail") ||
+          first.includes("invalid") ||
           second.toLowerCase().includes("wait") ||
-          second.length > 20
+          second.toLowerCase().includes("not") ||
+          second.length > 25 ||
+          !second
         ) {
-          return res.status(400).json({ ok: false, error: second || otpText });
+          return res.status(400).json({
+            ok: false,
+            error: second || otpText || "OTP nahi bheja ja saka.",
+          });
         }
 
         return res.status(200).json({
           ok: true,
-          maskedMobile: second || "Registered Mobile",
+          maskedMobile: second,
           session: { csrfToken, cookies: cookieMap },
         });
       } else {
-        return res.status(400).json({ ok: false, error: `OTP nahi bheja ja saka: ${otpText}` });
+        return res.status(400).json({
+          ok: false,
+          error: otpText ? `Portal response: ${otpText}` : "OTP nahi bheja ja saka. Kripya thodi der baad try karein.",
+        });
       }
     }
 
