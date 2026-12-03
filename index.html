@@ -3,58 +3,381 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>AVVNL Bijli Bill Download</title>
+  <title>AVVNL बिजली बिल डाउनलोड</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <style>
-    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
-    body { margin: 0; background: #f0f4f8; color: #1e293b; display: flex; justify-content: center; align-items: center; min-height: 100vh; padding: 16px; }
-    .card { background: #fff; width: 100%; max-width: 420px; border-radius: 16px; padding: 24px; box-shadow: 0 10px 25px rgba(0,0,0,0.08); }
-    .header { text-align: center; margin-bottom: 20px; }
-    .header h1 { margin: 0; font-size: 22px; color: #0f172a; }
-    .header p { margin: 6px 0 0; font-size: 14px; color: #64748b; }
-    label { display: block; font-size: 14px; font-weight: 600; margin-bottom: 6px; color: #334155; }
-    input { width: 100%; padding: 14px; font-size: 16px; border: 1.5px solid #cbd5e1; border-radius: 10px; outline: none; margin-bottom: 14px; }
-    input:focus { border-color: #2563eb; }
-    button { width: 100%; padding: 14px; font-size: 16px; font-weight: 600; border: none; border-radius: 10px; cursor: pointer; background: #2563eb; color: #fff; transition: 0.2s; }
-    button:disabled { background: #94a3b8; cursor: not-allowed; }
-    .btn-green { background: #16a34a; margin-top: 12px; }
-    .btn-gray { background: #e2e8f0; color: #334155; margin-top: 10px; }
-    .msg { padding: 12px; border-radius: 8px; font-size: 14px; margin-bottom: 14px; display: none; }
-    .msg.error { background: #fee2e2; color: #b91c1c; display: block; }
-    .msg.success { background: #dcfce7; color: #15803d; display: block; }
-    .hidden { display: none; }
-    .details { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 14px; font-size: 14px; line-height: 1.7; }
-    .details b { color: #0f172a; }
+    * {
+      box-sizing: border-box;
+      font-family: 'Noto Sans Devanagari', system-ui, -apple-system, sans-serif;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: linear-gradient(135deg, #e0f2fe 0%, #f1f5f9 50%, #dbeafe 100%);
+      color: #0f172a;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      padding: 16px;
+    }
+
+    .card {
+      background: #ffffff;
+      width: 100%;
+      max-width: 440px;
+      border-radius: 20px;
+      overflow: hidden;
+      box-shadow: 0 20px 40px rgba(15, 23, 42, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.8);
+    }
+
+    .hero {
+      background: linear-gradient(135deg, #0f172a 0%, #1d4ed8 100%);
+      color: #ffffff;
+      padding: 26px 22px 22px;
+      text-align: center;
+      position: relative;
+    }
+
+    .badge {
+      display: inline-block;
+      background: rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.3px;
+      margin-bottom: 10px;
+    }
+
+    .hero h1 {
+      margin: 0;
+      font-size: 24px;
+      font-weight: 700;
+      line-height: 1.3;
+    }
+
+    .hero p {
+      margin: 6px 0 0;
+      font-size: 14px;
+      color: #dbeafe;
+    }
+
+    .steps {
+      display: flex;
+      justify-content: space-between;
+      background: #f8fafc;
+      padding: 12px 20px;
+      border-bottom: 1px solid #e2e8f0;
+      font-size: 12px;
+      font-weight: 600;
+      color: #94a3b8;
+    }
+
+    .step-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .step-dot {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: #e2e8f0;
+      color: #64748b;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .step-item.active {
+      color: #1d4ed8;
+    }
+
+    .step-item.active .step-dot {
+      background: #1d4ed8;
+      color: #ffffff;
+    }
+
+    .step-item.done {
+      color: #15803d;
+    }
+
+    .step-item.done .step-dot {
+      background: #16a34a;
+      color: #ffffff;
+    }
+
+    .content {
+      padding: 24px 22px 22px;
+    }
+
+    label {
+      display: block;
+      font-size: 14px;
+      font-weight: 600;
+      margin-bottom: 8px;
+      color: #1e293b;
+    }
+
+    input {
+      width: 100%;
+      padding: 14px 16px;
+      font-size: 17px;
+      font-weight: 500;
+      letter-spacing: 1px;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 12px;
+      outline: none;
+      background: #f8fafc;
+      color: #0f172a;
+      margin-bottom: 16px;
+      transition: all 0.2s ease;
+    }
+
+    input:focus {
+      border-color: #2563eb;
+      background: #ffffff;
+      box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.12);
+    }
+
+    .hint {
+      font-size: 12px;
+      color: #64748b;
+      margin: -10px 0 16px;
+    }
+
+    button {
+      width: 100%;
+      padding: 14px 16px;
+      font-size: 16px;
+      font-weight: 600;
+      border: none;
+      border-radius: 12px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: transform 0.15s ease, box-shadow 0.15s ease, background 0.2s ease;
+    }
+
+    button:active:not(:disabled) {
+      transform: scale(0.98);
+    }
+
+    button:disabled {
+      opacity: 0.7;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+      color: #ffffff;
+      box-shadow: 0 6px 16px rgba(37, 99, 235, 0.28);
+    }
+
+    .btn-green {
+      background: linear-gradient(135deg, #16a34a 0%, #15803d 100%);
+      color: #ffffff;
+      box-shadow: 0 6px 16px rgba(22, 163, 74, 0.28);
+      margin-top: 14px;
+    }
+
+    .btn-secondary {
+      background: #f1f5f9;
+      color: #334155;
+      margin-top: 10px;
+      border: 1px solid #e2e8f0;
+    }
+
+    .msg {
+      padding: 12px 14px;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 500;
+      margin-bottom: 16px;
+      display: none;
+      line-height: 1.5;
+    }
+
+    .msg.error {
+      background: #fef2f2;
+      color: #b91c1c;
+      border: 1px solid #fecaca;
+      display: block;
+    }
+
+    .msg.success {
+      background: #f0fdf4;
+      color: #15803d;
+      border: 1px solid #bbf7d0;
+      display: block;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .amount-box {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .amount-card {
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      border-radius: 12px;
+      padding: 12px;
+      text-align: center;
+    }
+
+    .amount-card.due {
+      background: #fefce8;
+      border-color: #fde047;
+    }
+
+    .amount-label {
+      font-size: 12px;
+      color: #475569;
+      display: block;
+      margin-bottom: 4px;
+    }
+
+    .amount-val {
+      font-size: 18px;
+      font-weight: 700;
+      color: #0f172a;
+    }
+
+    .details-list {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-size: 14px;
+    }
+
+    .detail-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 7px 0;
+      border-bottom: 1px dashed #e2e8f0;
+    }
+
+    .detail-row:last-child {
+      border-bottom: none;
+    }
+
+    .detail-key {
+      color: #64748b;
+      font-weight: 500;
+      white-space: nowrap;
+    }
+
+    .detail-val {
+      color: #0f172a;
+      font-weight: 600;
+      text-align: right;
+    }
+
+    .spinner {
+      width: 18px;
+      height: 18px;
+      border: 2.5px solid rgba(255, 255, 255, 0.35);
+      border-top-color: #ffffff;
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .footer {
+      text-align: center;
+      padding: 14px 20px 18px;
+      background: #f8fafc;
+      border-top: 1px solid #e2e8f0;
+      font-size: 12px;
+      color: #64748b;
+      line-height: 1.6;
+    }
+
+    .footer a {
+      color: #2563eb;
+      text-decoration: none;
+      font-weight: 600;
+    }
   </style>
 </head>
 <body>
   <div class="card">
-    <div class="header">
-      <h1>⚡ AVVNL Bill Download</h1>
-      <p>Apna Bijli Bill PDF turant download karein</p>
+    <div class="hero">
+      <div class="badge">⚡ अजमेर विद्युत वितरण निगम (AVVNL)</div>
+      <h1>बिजली बिल डाउनलोड</h1>
+      <p>अपना बिजली बिल PDF तुरंत डाउनलोड करें</p>
     </div>
 
-    <div id="msgBox" class="msg"></div>
-
-    <!-- STEP 1: KNO -->
-    <div id="step1">
-      <label for="knoInput">12-Digit K-Number (KNO)</label>
-      <input type="tel" id="knoInput" maxlength="12" placeholder="Jaise: 110225022692" />
-      <button id="sendOtpBtn" onclick="sendOtp()">OTP Bhejein</button>
+    <div class="steps">
+      <div id="st1" class="step-item active"><span class="step-dot">1</span> के-नंबर</div>
+      <div id="st2" class="step-item"><span class="step-dot">2</span> ओटीपी</div>
+      <div id="st3" class="step-item"><span class="step-dot">3</span> बिल PDF</div>
     </div>
 
-    <!-- STEP 2: OTP -->
-    <div id="step2" class="hidden">
-      <label for="otpInput">Mobile par aaya OTP daalein</label>
-      <input type="tel" id="otpInput" maxlength="6" placeholder="6-digit OTP" />
-      <button id="verifyOtpBtn" onclick="verifyOtp()">Verify & Bill Download Karein</button>
-      <button class="btn-gray" onclick="resetForm()">Wapas Jayein</button>
+    <div class="content">
+      <div id="msgBox" class="msg"></div>
+
+      <!-- STEP 1: KNO -->
+      <div id="step1">
+        <label for="knoInput">12 अंकों का के-नंबर (K-Number) दर्ज करें</label>
+        <input type="tel" id="knoInput" maxlength="12" inputmode="numeric" placeholder="जैसे: 110225022692" />
+        <div class="hint">यह नंबर आपके पुराने बिजली बिल के ऊपर लिखा होता है।</div>
+        <button id="sendOtpBtn" class="btn-primary" onclick="sendOtp()">OTP प्राप्त करें</button>
+      </div>
+
+      <!-- STEP 2: OTP -->
+      <div id="step2" class="hidden">
+        <label for="otpInput">रजिस्टर्ड मोबाइल पर आया OTP दर्ज करें</label>
+        <input type="tel" id="otpInput" maxlength="6" inputmode="numeric" placeholder="6 अंकों का OTP लिखें" />
+        <button id="verifyOtpBtn" class="btn-primary" onclick="verifyOtp()">सत्यापित करें और बिल डाउनलोड करें</button>
+        <button class="btn-secondary" onclick="resetForm()">← के-नंबर बदलें</button>
+      </div>
+
+      <!-- STEP 3: RESULT -->
+      <div id="step3" class="hidden">
+        <div class="amount-box">
+          <div class="amount-card">
+            <span class="amount-label">नियत तिथि तक राशि</span>
+            <span id="amtBefore" class="amount-val">₹0</span>
+          </div>
+          <div class="amount-card due">
+            <span class="amount-label">अंतिम तिथि</span>
+            <span id="dueDate" class="amount-val">-</span>
+          </div>
+        </div>
+
+        <div id="billDetails" class="details-list"></div>
+
+        <button id="downloadBtn" class="btn-green" onclick="downloadPdf()">📄 बिल PDF डाउनलोड करें</button>
+        <button class="btn-secondary" onclick="resetForm()">🔄 अन्य बिल देखें</button>
+      </div>
     </div>
 
-    <!-- STEP 3: RESULT -->
-    <div id="step3" class="hidden">
-      <div id="billDetails" class="details"></div>
-      <button id="downloadBtn" class="btn-green" onclick="downloadPdf()">📄 Bill PDF Download Karein</button>
-      <button class="btn-gray" onclick="resetForm()">Doosra Bill Check Karein</button>
+    <div class="footer">
+      यह सुविधा उपभोक्ताओं की सहायता के लिए है।<br />
+      यदि कोई समस्या आए, तो <a href="https://avvnl.bijlimitra.com/avvnlmitra/custumerLoginPage" target="_blank" rel="noopener">आधिकारिक बिजली मित्र पोर्टल</a> पर जाएं।
     </div>
   </div>
 
@@ -63,6 +386,24 @@
     let currentSession = null;
     let currentPdfBase64 = null;
     let currentFilename = "AVVNL_Bill.pdf";
+
+    // Enter key support
+    document.getElementById("knoInput").addEventListener("keydown", (e) => {
+      if (e.key === "Enter") sendOtp();
+    });
+    document.getElementById("otpInput").addEventListener("keydown", (e) => {
+      if (e.key === "Enter") verifyOtp();
+    });
+
+    function setStepIndicator(step) {
+      const s1 = document.getElementById("st1");
+      const s2 = document.getElementById("st2");
+      const s3 = document.getElementById("st3");
+
+      s1.className = "step-item" + (step === 1 ? " active" : " done");
+      s2.className = "step-item" + (step === 2 ? " active" : step > 2 ? " done" : "");
+      s3.className = "step-item" + (step === 3 ? " active" : "");
+    }
 
     function showMsg(text, type) {
       const box = document.getElementById("msgBox");
@@ -74,17 +415,28 @@
       document.getElementById("msgBox").className = "msg";
     }
 
+    function mapHindiError(errText) {
+      if (!errText) return "कुछ तकनीकी समस्या आ गई है। कृपया पुनः प्रयास करें।";
+      const lower = errText.toLowerCase();
+      if (lower.includes("galat otp")) return "❌ गलत OTP दर्ज किया गया है। कृपया सही OTP लिखें।";
+      if (lower.includes("session")) return "⚠️ सेशन समाप्त हो गया है। कृपया के-नंबर पुनः दर्ज करें।";
+      if (lower.includes("token")) return "⚠️ पोर्टल से कनेक्शन नहीं हो पाया। कृपया कुछ सेकंड बाद पुनः प्रयास करें।";
+      if (lower.includes("data nahi mila")) return "❌ इस के-नंबर का बिल रिकॉर्ड नहीं मिला।";
+      if (lower.includes("otp nahi bheja")) return "❌ OTP नहीं भेजा जा सका। कृपया जांचें कि के-नंबर सही है और मोबाइल नंबर लिंक है।";
+      return "⚠️ " + errText;
+    }
+
     async function sendOtp() {
       hideMsg();
       const kno = document.getElementById("knoInput").value.trim();
       if (!/^\d{12}$/.test(kno)) {
-        showMsg("Kripya sahi 12-digit K-Number daalein.", "error");
+        showMsg("❌ कृपया सही 12 अंकों का के-नंबर (K-Number) दर्ज करें।", "error");
         return;
       }
 
       const btn = document.getElementById("sendOtpBtn");
       btn.disabled = true;
-      btn.textContent = "OTP bheja ja raha hai...";
+      btn.innerHTML = '<span class="spinner"></span> OTP भेजा जा रहा है...';
 
       try {
         const res = await fetch("/api/bill", {
@@ -97,32 +449,33 @@
         if (data.ok) {
           currentKno = kno;
           currentSession = data.session;
-          showMsg(`✅ Mobile ${data.maskedMobile} par OTP bhej diya gaya hai.`, "success");
+          showMsg(`✅ मोबाइल नंबर ${data.maskedMobile} पर OTP भेज दिया गया है।`, "success");
           document.getElementById("step1").classList.add("hidden");
           document.getElementById("step2").classList.remove("hidden");
+          setStepIndicator(2);
           document.getElementById("otpInput").focus();
         } else {
-          showMsg(data.error || "OTP bhejne mein error aayi.", "error");
+          showMsg(mapHindiError(data.error), "error");
         }
       } catch (e) {
-        showMsg("Network error. Kripya dobara try karein.", "error");
+        showMsg("⚠️ नेटवर्क समस्या। कृपया इंटरनेट जांचें और पुनः प्रयास करें।", "error");
       } finally {
         btn.disabled = false;
-        btn.textContent = "OTP Bhejein";
+        btn.textContent = "OTP प्राप्त करें";
       }
     }
 
     async function verifyOtp() {
       hideMsg();
       const otp = document.getElementById("otpInput").value.trim();
-      if (!otp) {
-        showMsg("Kripya OTP daalein.", "error");
+      if (!/^\d{4,6}$/.test(otp)) {
+        showMsg("❌ कृपया सही OTP दर्ज करें।", "error");
         return;
       }
 
       const btn = document.getElementById("verifyOtpBtn");
       btn.disabled = true;
-      btn.textContent = "Bill nikaala ja raha hai...";
+      btn.innerHTML = '<span class="spinner"></span> बिल डाउनलोड किया जा रहा है...';
 
       try {
         const res = await fetch("/api/bill", {
@@ -134,36 +487,40 @@
 
         if (data.ok) {
           const b = data.bill;
+          document.getElementById("amtBefore").textContent = `₹${b.amtBeforeDue}`;
+          document.getElementById("dueDate").textContent = b.duedatecash;
+
           document.getElementById("billDetails").innerHTML = `
-            <b>👤 Name:</b> ${b.name}<br/>
-            <b>🔢 KNO:</b> ${b.kno}<br/>
-            <b>📅 Bill Month:</b> ${b.billmonth}<br/>
-            <b>💰 Amount (Before Due):</b> ₹${b.amtBeforeDue}<br/>
-            <b>💰 Amount (After Due):</b> ₹${b.amtAfterDue}<br/>
-            <b>🗓️ Due Date:</b> ${b.duedatecash}<br/>
-            <b>📍 Address:</b> ${b.address}
+            <div class="detail-row"><span class="detail-key">उपभोक्ता का नाम</span><span class="detail-val">${b.name}</span></div>
+            <div class="detail-row"><span class="detail-key">के-नंबर (KNO)</span><span class="detail-val">${b.kno}</span></div>
+            <div class="detail-row"><span class="detail-key">बिल माह</span><span class="detail-val">${b.billmonth}</span></div>
+            <div class="detail-row"><span class="detail-key">नियत तिथि के बाद राशि</span><span class="detail-val">₹${b.amtAfterDue}</span></div>
+            <div class="detail-row"><span class="detail-key">पता</span><span class="detail-val">${b.address || "-"}</span></div>
           `;
+
           currentPdfBase64 = data.pdfBase64;
           currentFilename = data.filename;
 
           document.getElementById("step2").classList.add("hidden");
           document.getElementById("step3").classList.remove("hidden");
+          setStepIndicator(3);
 
           if (currentPdfBase64) {
             document.getElementById("downloadBtn").classList.remove("hidden");
-            downloadPdf(); // Auto-download trigger
+            showMsg("✅ आपका बिल तैयार है! PDF डाउनलोड शुरू हो गया है।", "success");
+            downloadPdf();
           } else {
             document.getElementById("downloadBtn").classList.add("hidden");
-            showMsg("Bill details mil gayi hain, par PDF abhi generate nahi ho payi.", "error");
+            showMsg("⚠️ बिल विवरण मिल गया है, लेकिन PDF अभी उपलब्ध नहीं हो पाई।", "error");
           }
         } else {
-          showMsg(data.error || "Galat OTP.", "error");
+          showMsg(mapHindiError(data.error), "error");
         }
       } catch (e) {
-        showMsg("Server error. Dobara try karein.", "error");
+        showMsg("⚠️ सर्वर में तकनीकी समस्या है। कृपया पुनः प्रयास करें।", "error");
       } finally {
         btn.disabled = false;
-        btn.textContent = "Verify & Bill Download Karein";
+        btn.textContent = "सत्यापित करें और बिल डाउनलोड करें";
       }
     }
 
@@ -193,6 +550,7 @@
       document.getElementById("step2").classList.add("hidden");
       document.getElementById("step3").classList.add("hidden");
       document.getElementById("step1").classList.remove("hidden");
+      setStepIndicator(1);
     }
   </script>
 </body>
