@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AVVNL Bijli Bill Download</title>
+  <style>
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body { margin: 0; background: #f0f4f8; color: #1e293b; display: flex; justify-content: center; align-items: center; min-height: 100vh; padding: 16px; }
+    .card { background: #fff; width: 100%; max-width: 420px; border-radius: 16px; padding: 24px; box-shadow: 0 10px 25px rgba(0,0,0,0.08); }
+    .header { text-align: center; margin-bottom: 20px; }
+    .header h1 { margin: 0; font-size: 22px; color: #0f172a; }
+    .header p { margin: 6px 0 0; font-size: 14px; color: #64748b; }
+    label { display: block; font-size: 14px; font-weight: 600; margin-bottom: 6px; color: #334155; }
+    input { width: 100%; padding: 14px; font-size: 16px; border: 1.5px solid #cbd5e1; border-radius: 10px; outline: none; margin-bottom: 14px; }
+    input:focus { border-color: #2563eb; }
+    button { width: 100%; padding: 14px; font-size: 16px; font-weight: 600; border: none; border-radius: 10px; cursor: pointer; background: #2563eb; color: #fff; transition: 0.2s; }
+    button:disabled { background: #94a3b8; cursor: not-allowed; }
+    .btn-green { background: #16a34a; margin-top: 12px; }
+    .btn-gray { background: #e2e8f0; color: #334155; margin-top: 10px; }
+    .msg { padding: 12px; border-radius: 8px; font-size: 14px; margin-bottom: 14px; display: none; }
+    .msg.error { background: #fee2e2; color: #b91c1c; display: block; }
+    .msg.success { background: #dcfce7; color: #15803d; display: block; }
+    .hidden { display: none; }
+    .details { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 14px; font-size: 14px; line-height: 1.7; }
+    .details b { color: #0f172a; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="header">
+      <h1>⚡ AVVNL Bill Download</h1>
+      <p>Apna Bijli Bill PDF turant download karein</p>
+    </div>
+
+    <div id="msgBox" class="msg"></div>
+
+    <!-- STEP 1: KNO -->
+    <div id="step1">
+      <label for="knoInput">12-Digit K-Number (KNO)</label>
+      <input type="tel" id="knoInput" maxlength="12" placeholder="Jaise: 110225022692" />
+      <button id="sendOtpBtn" onclick="sendOtp()">OTP Bhejein</button>
+    </div>
+
+    <!-- STEP 2: OTP -->
+    <div id="step2" class="hidden">
+      <label for="otpInput">Mobile par aaya OTP daalein</label>
+      <input type="tel" id="otpInput" maxlength="6" placeholder="6-digit OTP" />
+      <button id="verifyOtpBtn" onclick="verifyOtp()">Verify & Bill Download Karein</button>
+      <button class="btn-gray" onclick="resetForm()">Wapas Jayein</button>
+    </div>
+
+    <!-- STEP 3: RESULT -->
+    <div id="step3" class="hidden">
+      <div id="billDetails" class="details"></div>
+      <button id="downloadBtn" class="btn-green" onclick="downloadPdf()">📄 Bill PDF Download Karein</button>
+      <button class="btn-gray" onclick="resetForm()">Doosra Bill Check Karein</button>
+    </div>
+  </div>
+
+  <script>
+    let currentKno = "";
+    let currentSession = null;
+    let currentPdfBase64 = null;
+    let currentFilename = "AVVNL_Bill.pdf";
+
+    function showMsg(text, type) {
+      const box = document.getElementById("msgBox");
+      box.textContent = text;
+      box.className = "msg " + type;
+    }
+
+    function hideMsg() {
+      document.getElementById("msgBox").className = "msg";
+    }
+
+    async function sendOtp() {
+      hideMsg();
+      const kno = document.getElementById("knoInput").value.trim();
+      if (!/^\d{12}$/.test(kno)) {
+        showMsg("Kripya sahi 12-digit K-Number daalein.", "error");
+        return;
+      }
+
+      const btn = document.getElementById("sendOtpBtn");
+      btn.disabled = true;
+      btn.textContent = "OTP bheja ja raha hai...";
+
+      try {
+        const res = await fetch("/api/bill", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ action: "send_otp", kno }),
+        });
+        const data = await res.json();
+
+        if (data.ok) {
+          currentKno = kno;
+          currentSession = data.session;
+          showMsg(`✅ Mobile ${data.maskedMobile} par OTP bhej diya gaya hai.`, "success");
+          document.getElementById("step1").classList.add("hidden");
+          document.getElementById("step2").classList.remove("hidden");
+          document.getElementById("otpInput").focus();
+        } else {
+          showMsg(data.error || "OTP bhejne mein error aayi.", "error");
+        }
+      } catch (e) {
+        showMsg("Network error. Kripya dobara try karein.", "error");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "OTP Bhejein";
+      }
+    }
+
+    async function verifyOtp() {
+      hideMsg();
+      const otp = document.getElementById("otpInput").value.trim();
+      if (!otp) {
+        showMsg("Kripya OTP daalein.", "error");
+        return;
+      }
+
+      const btn = document.getElementById("verifyOtpBtn");
+      btn.disabled = true;
+      btn.textContent = "Bill nikaala ja raha hai...";
+
+      try {
+        const res = await fetch("/api/bill", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ action: "verify_otp", kno: currentKno, otp, session: currentSession }),
+        });
+        const data = await res.json();
+
+        if (data.ok) {
+          const b = data.bill;
+          document.getElementById("billDetails").innerHTML = `
+            <b>👤 Name:</b> ${b.name}<br/>
+            <b>🔢 KNO:</b> ${b.kno}<br/>
+            <b>📅 Bill Month:</b> ${b.billmonth}<br/>
+            <b>💰 Amount (Before Due):</b> ₹${b.amtBeforeDue}<br/>
+            <b>💰 Amount (After Due):</b> ₹${b.amtAfterDue}<br/>
+            <b>🗓️ Due Date:</b> ${b.duedatecash}<br/>
+            <b>📍 Address:</b> ${b.address}
+          `;
+          currentPdfBase64 = data.pdfBase64;
+          currentFilename = data.filename;
+
+          document.getElementById("step2").classList.add("hidden");
+          document.getElementById("step3").classList.remove("hidden");
+
+          if (currentPdfBase64) {
+            document.getElementById("downloadBtn").classList.remove("hidden");
+            downloadPdf(); // Auto-download trigger
+          } else {
+            document.getElementById("downloadBtn").classList.add("hidden");
+            showMsg("Bill details mil gayi hain, par PDF abhi generate nahi ho payi.", "error");
+          }
+        } else {
+          showMsg(data.error || "Galat OTP.", "error");
+        }
+      } catch (e) {
+        showMsg("Server error. Dobara try karein.", "error");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Verify & Bill Download Karein";
+      }
+    }
+
+    function downloadPdf() {
+      if (!currentPdfBase64) return;
+      const byteChars = atob(currentPdfBase64);
+      const byteNums = new Array(byteChars.length);
+      for (let i = 0; i < byteChars.length; i++) byteNums[i] = byteChars.charCodeAt(i);
+      const blob = new Blob([new Uint8Array(byteNums)], { type: "application/pdf" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = currentFilename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 5000);
+    }
+
+    function resetForm() {
+      hideMsg();
+      currentKno = "";
+      currentSession = null;
+      currentPdfBase64 = null;
+      document.getElementById("knoInput").value = "";
+      document.getElementById("otpInput").value = "";
+      document.getElementById("step2").classList.add("hidden");
+      document.getElementById("step3").classList.add("hidden");
+      document.getElementById("step1").classList.remove("hidden");
+    }
+  </script>
+</body>
+</html>
